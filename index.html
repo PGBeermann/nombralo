@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nómbralo</title>
+<meta name="claude:search" content="Aplicación móvil en formato vertical para aprender la nomenclatura de compuestos químicos inorgánicos en español. Incluye lecciones paso a paso, elementos, aniones y cationes, un laboratorio de fórmulas y ejercicios al azar que se responden escribiendo o hablando. Pantallas azul sulfato de cobre con acentos amarillo cromato.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Aprende a nombrar óxidos, hidróxidos, ácidos, sales y más, escribiendo o con tu voz.">
+<meta name="theme-color" content="#0b5ad0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nómbralo">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <main id="vista" tabindex="-1"></main>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <div id="hoja" class="hoja" hidden><div class="fondo" data-a="cerrar"></div><section role="dialog" aria-modal="true" id="hojaC" tabindex="-1"></section></div>
+  <div id="aviso" role="status" aria-live="polite"></div>
+</div>
+<script src="js/datos.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/lecciones.js"></script>
+<script src="js/voz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
