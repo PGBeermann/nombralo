@@ -5,7 +5,7 @@ const I = (d, x = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" 
 const IC = { casa:I('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'), libro:I('<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'), tabla:I('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'),
   ion:I('<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>'), lapiz:I('<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>'), atras:I('<path d="M15 5l-7 7 7 7"/>'), sig:I('<path d="M9 5l7 7-7 7"/>'), x:I('<path d="M6 6l12 12M18 6L6 18"/>'),
   mic:I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'), oir:I('<path d="M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11"/>'), mudo:I('<path d="M4 10v4h4l5 4V6L8 10zM16 10l5 5M21 10l-5 5"/>'),
-  ok:I('<path d="M5 12.500l4.500 4.500L19 7"/>'), foco:I('<path d="M9 18h6M10 21h4M8.500 15a6.500 6.500 0 117 0V16h-7z"/>'), info:I('<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.01"/>') };
+  ok:I('<path d="M5 12.500l4.500 4.500L19 7"/>'), foco:I('<path d="M9 18h6M10 21h4M8.500 15a6.500 6.500 0 117 0V16h-7z"/>'), salir:I('<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9.5"/>'), info:I('<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.01"/>') };
 
 let E = { items:{}, rec:{}, total:0, bien:0, racha:0, mejor:0, son:true, lec:{}, cfg:{ tipo:'comp', fams:['oxmet','hidrox','salbin'], dir:'nombre', sis:'todos', n:10 }, ses:null };
 try { const g = JSON.parse(localStorage.getItem(CLAVE)); if (g) E = { ...E, ...g, cfg:{ ...E.cfg, ...g.cfg } }; } catch {}
@@ -43,7 +43,7 @@ let instalar = null; const enApp = matchMedia('(display-mode: standalone)').matc
 const VISTAS = {
   inicio() {
     const f = fam(destacado.fam), pct = E.total ? Math.round(100 * E.bien / E.total) + ' %' : '–';
-    return `<section class="hero"><div class="top"><div><h1>Nómbralo</h1><p>Nomenclatura química inorgánica, paso a paso.</p></div><button class="ic" data-a="son" aria-label="${E.son ? 'Silenciar' : 'Activar'} sonido">${E.son ? IC.oir : IC.mudo}</button><button class="ic" data-ir="ayuda" aria-label="Ayuda y referencias">${IC.info}</button></div>
+    return `<section class="hero"><div class="top"><div><h1>Nómbralo</h1><p>Nomenclatura química inorgánica, paso a paso.</p></div><button class="ic" data-a="son" aria-label="${E.son ? 'Silenciar' : 'Activar'} sonido">${E.son ? IC.oir : IC.mudo}</button><button class="ic" data-ir="ayuda" aria-label="Ayuda y referencias">${IC.info}</button></div><button class="salir-app" data-a="salirApp">${IC.salir}Salir</button>
     <button class="frasco" data-a="frasco" style="${col(f)}" aria-label="Ver el nombre del compuesto">${FRASCO}<span class="etq"><i></i><b style="${destacado.f.length > 10 ? 'font-size:19px' : destacado.f.length > 7 ? 'font-size:22px' : ''}">${destacado.h}</b><span>${abierto ? principal(destacado) : 'Toca para ver su nombre'}</span></span></button>
     <button class="b p w" data-ir="${E.ses ? 'sesion' : 'practicar'}">${IC.lapiz}${E.ses ? 'Continuar la práctica' : 'Practicar'}</button></section>
     <section class="cifras"><div><b>${E.bien}</b><span>aciertos</span></div><div><b>${pct}</b><span>precisión</span></div><div><b>${E.mejor}</b><span>mejor racha</span></div></section>
@@ -227,7 +227,7 @@ function pintar(mantener) {
   V.scrollTop = mantener ? y : 0; if (h !== ruta && ruta) V.focus({ preventScroll:true }); ruta = h;
   const act = lec || h === 'laboratorio' ? 'aprender' : ['sesion','resultado'].includes(h) ? 'practicar' : h === 'ayuda' ? 'inicio' : h;
   $('#nav').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" ${act === k ? 'aria-current="page"' : ''}>${IC[i]}${n}</a>`).join('');
-  $('#nav').hidden = lec || h === 'sesion' || h === 'resultado';
+  $('#nav').hidden = lec || h === 'sesion' || h === 'resultado'; $('#autor').hidden = h !== 'inicio';
 }
 addEventListener('hashchange', () => pintar());
 
@@ -238,6 +238,12 @@ const ACC = {
   empezar() { empezar(E.cfg); }, comprobar() { evaluar([$('#resp').value], false); }, pista, mic:microfono,
   siguiente() { const s = E.ses; if (s.cfg.n && s.hist.length >= s.cfg.n) return terminar(); Voz.callar(); proxima(); repintar(true); if (matchMedia('(pointer:fine)').matches) $('#resp')?.focus(); },
   salir() { if (!E.ses.hist.length) return terminar(); hoja(`<div class="hc"><h2>¿Terminar la práctica?</h2>${cx}</div><div class="hb"><p>Llevas ${E.ses.hist.length} ${E.ses.hist.length === 1 ? 'ejercicio' : 'ejercicios'}.</p><button class="b p" data-a="terminar">Terminar y ver resultado</button><button class="b" data-ir="inicio">Guardar y seguir después</button></div>`); },
+  salirApp() { hoja(`<div class="hc"><h2>¿Salir de Nómbralo?</h2>${cx}</div><div class="hb"><p>Tu progreso queda guardado en este dispositivo.</p><button class="b p" data-a="salirSi">Salir</button><button class="b" data-a="cerrar">Seguir aquí</button></div>`); },
+  /* Algunos navegadores no permiten que la aplicación se cierre sola; en ese caso se explica cómo hacerlo. */
+  salirSi() { cerrar(); guardar(); $('#nav').hidden = $('#autor').hidden = true;
+    V.innerHTML = `<section class="despedida"><h1>Hasta pronto</h1><p>Tu progreso quedó guardado.</p><div hidden><p>Este navegador no permite que la aplicación se cierre sola. Ciérrala desde las aplicaciones recientes o cierra la pestaña.</p><button class="b p" data-a="entrar">Volver a entrar</button></div></section>`;
+    setTimeout(() => { window.close(); setTimeout(() => { const x = $('.despedida div'); if (x) x.hidden = false; }, 350); }, 700); },
+  entrar() { pintar(); },
   terminar() { cerrar(); terminar(); }, otra() { const c = E.fin.cfg; empezar(c.ids ? E.cfg : c); },
   repasar() { const ids = [...new Set(E.fin.hist.filter(h => h.r < 2).map(h => h.id))].sort(() => Math.random() - .5); empezar({ ...E.fin.cfg, ids, n:ids.length }); },
   azar() { const r = o => { const k = Object.keys(o); return k[Math.floor(Math.random() * k.length)]; }; lab = { c:r(CATIONES), a:r(ANIONES) }; pintar(true); },
@@ -276,5 +282,6 @@ document.addEventListener('keydown', e => {
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (enApp) return; instalar = e; if (ruta === 'inicio') pintar(true); });
 addEventListener('pagehide', () => { Voz.cancelar(); Voz.callar(); });
 pintar();
+{ const s = $('#splash'), quita = () => { if (s.classList.contains('spl-fuera')) return; s.classList.add('spl-fuera'); setTimeout(() => s.remove(), 450); }; if (s) { s.onclick = quita; setTimeout(quita, 4200); } }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

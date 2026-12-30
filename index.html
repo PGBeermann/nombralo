@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Aplicación móvil en formato vertical para aprender la nomenclatura de compuestos químicos inorgánicos en español. Incluye lecciones paso a paso, elementos, aniones y cationes, un laboratorio de fórmulas y ejercicios al azar que se responden escribiendo o hablando. Pantallas azul sulfato de cobre con acentos amarillo cromato.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Aprende a nombrar óxidos, hidróxidos, ácidos, sales y más, escribiendo o con tu voz.">
+<meta name="author" content="Dr. Pedro González Beermann, Universidad Autónoma de Chiriquí">
 <meta name="theme-color" content="#0b5ad0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,9 +19,15 @@
 <body>
 <div class="app" id="app">
   <main id="vista" tabindex="-1"></main>
+  <p id="autor" hidden>Dr. Pedro González Beermann-Unachi</p>
   <nav id="nav" aria-label="Secciones"></nav>
   <div id="hoja" class="hoja" hidden><div class="fondo" data-a="cerrar"></div><section role="dialog" aria-modal="true" id="hojaC" tabindex="-1"></section></div>
   <div id="aviso" role="status" aria-live="polite"></div>
+  <section id="splash" aria-label="Presentación de Nómbralo">
+    <div class="spl-frasco" aria-hidden="true"><svg viewBox="0 0 320 300" aria-hidden="true"><defs><linearGradient id="spl-v" x2="1"><stop stop-color="#cfe6ff"/><stop offset=".5" stop-color="#f3faff"/><stop offset="1" stop-color="#9cc6f5"/></linearGradient><linearGradient id="spl-q" x2="1" y2="1"><stop stop-color="#37a0ff"/><stop offset="1" stop-color="#0a3f98"/></linearGradient><clipPath id="spl-k"><path d="M128 62h64v22c0 14 58 20 58 58v124a20 20 0 01-20 20H90a20 20 0 01-20-20V142c0-38 58-44 58-58z"/></clipPath></defs><ellipse cx="170" cy="287" rx="140" ry="10" fill="#063a8c"/><g clip-path="url(#spl-k)"><path fill="url(#spl-v)" d="M60 50h200v240H60z"/><path fill="#1f7fe8" d="M60 190l24-18 28 14 30-22 34 20 30-16 26 16 30-8v120H60z"/><path fill="url(#spl-q)" d="M60 226l34-22 40 20 38-20 44 22 46-18v90H60z"/><path fill="#7cc2ff" d="M94 204l40 20-22 14zM172 204l44 22-30 10z"/><path fill="#fff" opacity=".55" d="M80 140q4-24 28-34v170H80z"/></g><path fill="#161a20" d="M118 18h84a8 8 0 018 8v32a8 8 0 01-8 8h-84a8 8 0 01-8-8V26a8 8 0 018-8z"/><path fill="#fff" opacity=".18" d="M122 24h8v36h-8zM138 24h5v36h-5zM151 24h5v36h-5zM164 24h5v36h-5zM177 24h5v36h-5zM190 24h5v36h-5z"/><path fill="#2b8df0" d="M20 286l8-34 24-12 14 20-4 26z"/><path fill="#8ccaff" d="M28 252l24-12-6 22z"/><path fill="#0a3f98" d="M46 262l6-22 14 20-4 26H42z"/><path fill="#2b8df0" d="M262 286l-4-22 20-16 22 14 2 24z"/><path fill="#8ccaff" d="M258 264l20-16 2 20z"/><path fill="#0a3f98" d="M280 268l-2-20 22 14 2 24h-20z"/></svg><div class="spl-etq"><b>CuSO<sub>4</sub>·5H<sub>2</sub>O</b><span class="spl-preg">¿Cómo se llama?</span><span class="spl-nom">sulfato de cobre(II) pentahidratado</span></div></div>
+    <div><p class="spl-tit">Nómbralo</p><p>Nomenclatura química inorgánica</p></div>
+    <div><p>Autor</p><p class="spl-aut">Dr. Pedro González Beermann</p><p>Universidad Autónoma de Chiriquí</p><p class="spl-ano">2026</p></div>
+  </section>
 </div>
 <script src="js/datos.js"></script>
 <script src="js/motor.js"></script>
