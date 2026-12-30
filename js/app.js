@@ -16,7 +16,22 @@ const domina = it => { const s = E.items[it.id]; return s && s.o >= Math.max(1, 
 const avance = l => l.length ? Math.round(100 * l.filter(domina).length / l.length) : 0;
 const deFam = id => COMP.filter(c => c.fam === id);
 let tAviso; const aviso = t => { $('#aviso').innerHTML = ''; const d = document.createElement('div'); d.textContent = t; $('#aviso').append(d); clearTimeout(tAviso); tAviso = setTimeout(() => d.remove(), 5200); };
-const ir = h => { if (location.hash === '#' + h) pintar(); else location.hash = h; };
+/* El navegador solo deja que la aplicación se cierre sola si no acumuló historial. Por eso, instalada o en el teléfono,
+   se navega sin agregar entradas, y el botón Atrás de Android se atiende con CloseWatcher. */
+const SIN_HIST = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || ('CloseWatcher' in window && matchMedia('(pointer: coarse)').matches);
+let pila = [], vigia = null;
+const aqui = () => decodeURIComponent(location.hash.slice(1)) || 'inicio';
+const ir = h => {
+  if (location.hash === '#' + h) return pintar();
+  if (!SIN_HIST) { location.hash = h; return; }
+  if (h === 'inicio') pila = []; else pila.push(aqui());
+  history.replaceState(null, '', '#' + h); pintar(); vigilar();
+};
+const vigilar = () => {
+  if (!SIN_HIST || !('CloseWatcher' in window)) return;
+  if (aqui() === 'inicio' && $('#hoja').hidden) { if (vigia) { vigia.onclose = null; vigia.destroy(); vigia = null; } return; }
+  if (!vigia) { vigia = new CloseWatcher(); vigia.onclose = () => { vigia = null; if (!$('#hoja').hidden) cerrar(); else { history.replaceState(null, '', '#' + (pila.pop() || 'inicio')); pintar(); } vigilar(); }; }
+};
 
 /* ---------- piezas ---------- */
 const cab = (t, d, o = {}) => `<header class="cab" style="${o.e || ''}">${o.v ? `<div class="fila"><button class="ic" data-ir="${o.v}" aria-label="Volver">${IC.atras}</button>${o.der || ''}</div>` : ''}<h1>${t}</h1>${d ? `<p>${d}</p>` : ''}${o.x || ''}</header>`;
@@ -145,8 +160,8 @@ function leccion(id) {
 
 /* ---------- hoja inferior ---------- */
 let foco = null;
-function hoja(html) { foco = document.activeElement; $('#hojaC').innerHTML = html; $('#hoja').hidden = false; $('#hojaC').scrollTop = 0; $('#hojaC').focus(); }
-function cerrar() { if ($('#hoja').hidden) return; $('#hoja').hidden = true; Voz.callar(); foco?.focus?.(); }
+function hoja(html) { foco = document.activeElement; $('#hojaC').innerHTML = html; $('#hoja').hidden = false; $('#hojaC').scrollTop = 0; $('#hojaC').focus(); vigilar(); }
+function cerrar() { if ($('#hoja').hidden) return; $('#hoja').hidden = true; Voz.callar(); foco?.focus?.(); vigilar(); }
 const cx = `<button class="ic" data-a="cerrar" aria-label="Cerrar">${IC.x}</button>`;
 function ficha(id) {
   const it = TODO.get(id); if (!it) return;
@@ -229,6 +244,7 @@ function pintar(mantener) {
   $('#nav').innerHTML = NAV.map(([k, n, i]) => `<a href="#${k}" ${act === k ? 'aria-current="page"' : ''}>${IC[i]}${n}</a>`).join('');
   $('#nav').hidden = lec || h === 'sesion' || h === 'resultado'; $('#autor').hidden = h !== 'inicio';
 }
+document.addEventListener('click', e => { const a = SIN_HIST && e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); ir(decodeURIComponent(a.getAttribute('href').slice(1))); } });
 addEventListener('hashchange', () => pintar());
 
 const ACC = {
@@ -241,7 +257,7 @@ const ACC = {
   salirApp() { hoja(`<div class="hc"><h2>¿Salir de Nómbralo?</h2>${cx}</div><div class="hb"><p>Tu progreso queda guardado en este dispositivo.</p><button class="b p" data-a="salirSi">Salir</button><button class="b" data-a="cerrar">Seguir aquí</button></div>`); },
   /* Algunos navegadores no permiten que la aplicación se cierre sola; en ese caso se explica cómo hacerlo. */
   salirSi() { cerrar(); guardar(); $('#nav').hidden = $('#autor').hidden = true;
-    V.innerHTML = `<section class="despedida"><h1>Hasta pronto</h1><p>Tu progreso quedó guardado.</p><div hidden><p>Este navegador no permite que la aplicación se cierre sola. Ciérrala desde las aplicaciones recientes o cierra la pestaña.</p><button class="b p" data-a="entrar">Volver a entrar</button></div></section>`;
+    V.innerHTML = `<section class="despedida"><h1>Hasta pronto</h1><p>Tu progreso quedó guardado.</p><div hidden><p>Ya puedes cerrar esta ventana.</p><button class="b p" data-a="entrar">Volver a entrar</button></div></section>`;
     setTimeout(() => { window.close(); setTimeout(() => { const x = $('.despedida div'); if (x) x.hidden = false; }, 350); }, 700); },
   entrar() { pintar(); },
   terminar() { cerrar(); terminar(); }, otra() { const c = E.fin.cfg; empezar(c.ids ? E.cfg : c); },
@@ -275,13 +291,13 @@ document.addEventListener('input', e => {
   else if (t.id === 'labc' || t.id === 'laba') { lab = { c:$('#labc').value, a:$('#laba').value }; const id = t.id; pintar(true); $('#' + id).focus({ preventScroll:true }); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') cerrar();
+  if (e.key === 'Escape' && !vigia) cerrar();
   if (e.key === 'Tab' && !$('#hoja').hidden) { const f = [...$('#hojaC').querySelectorAll('button,a')]; if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === $('#hojaC'))) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } }
   if (e.key === 'Enter' && ruta === 'sesion' && E.ses?.hecho && $('#hoja').hidden && !e.target.closest('button,input')) { e.preventDefault(); ACC.siguiente(); }
 });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (enApp) return; instalar = e; if (ruta === 'inicio') pintar(true); });
 addEventListener('pagehide', () => { Voz.cancelar(); Voz.callar(); });
-pintar();
+pintar(); vigilar();
 { const s = $('#splash'), quita = () => { if (s.classList.contains('spl-fuera')) return; s.classList.add('spl-fuera'); setTimeout(() => s.remove(), 450); }; if (s) { s.onclick = quita; setTimeout(quita, 4200); } }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
